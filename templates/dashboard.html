@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard — SecureVault</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="card" style="max-width:480px;">
+        <h1>Welcome, {{ username }}</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+            <input type="file" name="document" required>
+            <button type="submit">Upload & Encrypt</button>
+        </form>
+
+        <h2 style="font-size:1rem; margin-top:1.5rem; color:#94a3b8;">Your Documents</h2>
+
+        {% if documents %}
+            <ul style="list-style:none; padding:0;">
+                {% for doc in documents %}
+                <li style="display:flex; justify-content:space-between; align-items:center; padding:0.6rem 0; border-bottom:1px solid #334155;">
+                    <span>{{ doc.original_filename }}</span>
+                    <a href="{{ url_for('download', doc_id=doc.id) }}" style="color:#60a5fa;">Download</a>
+                </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p style="color:#64748b; font-size:0.9rem;">No documents uploaded yet.</p>
+        {% endif %}
+
+        <div class="link">
+            <a href="{{ url_for('logout') }}">Log out</a>
+        </div>
+    </div>
+</body>
+</html>
