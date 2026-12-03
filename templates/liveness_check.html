@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Liveness Check — SecureVault</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="card">
+        <h1>Liveness Check</h1>
+        <p style="text-align:center; color:#94a3b8; font-size:0.9rem;">
+            Look at the camera and blink naturally when recording starts.
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <video id="video" autoplay style="width:100%; border-radius:6px; margin-bottom:1rem;"></video>
+        <canvas id="canvas" style="display:none;"></canvas>
+
+        <form method="POST" id="liveness-form">
+            <input type="hidden" name="frames" id="frames">
+            <button id="start-btn" type="button">Start Blink Check</button>
+        </form>
+
+        <p id="status" style="text-align:center; font-size:0.85rem; color:#60a5fa;"></p>
+    </div>
+
+    <script>
+        const video = document.getElementById("video");
+        const canvas = document.getElementById("canvas");
+        const startBtn = document.getElementById("start-btn");
+        const framesInput = document.getElementById("frames");
+        const statusText = document.getElementById("status");
+        const form = document.getElementById("liveness-form");
+
+        navigator.mediaDevices.getUserMedia({ video: true }).then(stream => {
+            video.srcObject = stream;
+        });
+
+        startBtn.addEventListener("click", () => {
+            const capturedFrames = [];
+            let count = 0;
+            const totalFrames = 15;      // capture 15 frames
+            const intervalMs = 120;      // ~120ms apart -> ~1.8 seconds total
+
+            statusText.textContent = "Recording... blink now.";
+            startBtn.disabled = true;
+
+            const context = canvas.getContext("2d");
+            canvas.width = 320;
+            canvas.height = 240;
+
+            const interval = setInterval(() => {
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                capturedFrames.push(canvas.toDataURL("image/jpeg",0.5));
+                count++;
+
+                if (count >= totalFrames) {
+                    clearInterval(interval);
+                    statusText.textContent = "Processing...";
+                    framesInput.value = JSON.stringify(capturedFrames);
+                    form.submit();
+                }
+            }, intervalMs);
+        });
+    </script>
+</body>
+</html>

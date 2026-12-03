@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Face Verification — SecureVault</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="card">
+        <h1>Face Verification</h1>
+        <p style="text-align:center; color:#94a3b8; font-size:0.9rem;">Look at the camera and capture your face.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" id="face-form">
+            <video id="video" autoplay style="width:100%; border-radius:6px; margin-bottom:1rem;"></video>
+            <canvas id="canvas" style="display:none;"></canvas>
+            <input type="hidden" name="face_image" id="face_image">
+
+            <button id="capture-btn" type="button">Verify Face</button>
+        </form>
+    </div>
+
+    <script src="{{ url_for('static', filename='webcam.js') }}"></script>
+    <script>
+        initWebcam("video", "canvas", "face_image", "capture-btn", "face-form");
+    </script>
+</body>
+</html>

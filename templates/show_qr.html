@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Set Up 2FA — SecureVault</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="card">
+        <h1>Set up two-factor authentication</h1>
+        <p style="text-align:center; color:#94a3b8; font-size:0.9rem;">
+            Scan this QR code with Google Authenticator (or any TOTP app), then log in.
+        </p>
+
+        <img src="{{ qr_code_image }}" style="display:block; margin: 0 auto 1rem; border-radius:6px;">
+
+        <p style="text-align:center; font-size:0.8rem; color:#64748b;">
+            Can't scan it? Enter this code manually in your app:<br>
+            <strong style="color:#e2e8f0;">{{ secret }}</strong>
+        </p>
+
+        <div class="link" style="margin-top:1.5rem;">
+            <a href="{{ url_for('login') }}">I've added it — go to login</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register Your Face — SecureVault</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body onload="startCamera('video')">
+    <div class="card">
+        <h1>Register your face</h1>
+        <p style="text-align:center; color:#94a3b8; font-size:0.9rem;">
+            Look straight at the camera in good lighting, then click Capture.
+        </p>
+        <video id="video" autoplay style="width:100%; border-radius:8px; margin-bottom:1rem;"></video>
+        <canvas id="canvas" style="display:none;"></canvas>
+        <button type="button" onclick="capture()">Capture & Save</button>
+        <p id="status" style="text-align:center; margin-top:1rem; font-size:0.9rem;"></p>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/face_capture.js') }}"></script>
+    <script>
+        async function capture() {
+            const imageData = captureFrame('video', 'canvas');
+            document.getElementById('status').innerText = 'Processing...';
+
+            const response = await fetch('/register-face', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ image: imageData })
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                stopCamera();
+                window.location.href = '/login';
+            } else {
+                document.getElementById('status').innerText = result.message;
+            }
+        }
+    </script>
+</body>
+</html>
